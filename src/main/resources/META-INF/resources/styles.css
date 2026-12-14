@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap');
+/* Font Google dimuat dari LoadingIndicatorInitListener agar tidak menahan render. */
 
 /* ============ Cozy Cottagecore tokens ============ */
 :root {
@@ -12,7 +12,7 @@
   --pc-border: #DFD7C5;
   --pc-edge: #DDD4C0;
   --pc-ink: #3D3522;
-  --pc-muted: #7A6F55;
+  --pc-muted: #665C45;
   --pc-moss: #4C7C59;
   --pc-moss-hover: #3D6648;
   --pc-honey: #F6E7B4;
@@ -38,7 +38,7 @@
   --lumo-error-color-10pct: rgba(181, 83, 47, 0.1);
   --lumo-body-text-color: #3D3522;
   --lumo-header-text-color: #2F4836;
-  --lumo-secondary-text-color: #7A6F55;
+  --lumo-secondary-text-color: #665C45;
   --lumo-base-color: #FAF7EE;
   --lumo-contrast-5pct: rgba(61, 53, 34, 0.05);
   --lumo-contrast-10pct: rgba(61, 53, 34, 0.09);

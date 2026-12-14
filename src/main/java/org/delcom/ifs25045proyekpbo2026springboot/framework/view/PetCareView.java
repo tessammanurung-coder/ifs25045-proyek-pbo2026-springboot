@@ -140,6 +140,7 @@ public class PetCareView extends VerticalLayout {
 
         // Anchor tersembunyi yang diklik lewat JS saat tombol "Ekspor CSV" ditekan.
         downloadAnchor.getElement().setAttribute("download", "");
+        downloadAnchor.getElement().setAttribute("href", "#");
         downloadAnchor.getStyle().set("display", "none");
         add(downloadAnchor);
         refreshAll();
