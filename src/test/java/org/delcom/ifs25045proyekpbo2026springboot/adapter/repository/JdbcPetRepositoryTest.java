@@ -61,14 +61,15 @@ class JdbcPetRepositoryTest {
         assertNull(loaded.getPhotoPath());
         assertTrue(loaded.getCreatedAt() != null);
 
-        Pet noBirth = petRepository.save(userId, "Rex", null, null, null, null, null);
+        Pet noBirth = petRepository.save(userId, null, null, null, null, null, null);
+        assertEquals("", petRepository.findById(noBirth.getId()).orElseThrow().getName());
         assertEquals(PetSpecies.OTHER, petRepository.findById(noBirth.getId()).orElseThrow().getSpecies());
         assertNull(petRepository.findById(noBirth.getId()).orElseThrow().getBirthDate());
 
         petRepository.save(otherUserId, "Punya Budi", PetSpecies.DOG, "", null, "", "");
         assertEquals(2, petRepository.findByUserId(userId).size());
         assertEquals(3, petRepository.findAll().size());
-        assertEquals(1, petRepository.findBy(pet -> pet.getName().equals("Rex")).size());
+        assertEquals(1, petRepository.findBy(pet -> pet.getName().equals("")).size());
         assertTrue(petRepository.findById(9999).isEmpty());
 
         loaded.changeName("Mochi Baru");

@@ -319,6 +319,10 @@ class OpenAiPetCareServiceTest {
                 org.delcom.ifs25045proyekpbo2026springboot.domain.exception.ValidationException.class,
                 () -> service.generatePetCares(
                         new org.delcom.ifs25045proyekpbo2026springboot.domain.entity.PetCareAiRequest("Mochi", " ", "", "")));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                org.delcom.ifs25045proyekpbo2026springboot.domain.exception.ValidationException.class,
+                () -> service.generatePetCares(
+                        (org.delcom.ifs25045proyekpbo2026springboot.domain.entity.PetCareAiRequest) null));
     }
 
     @Test

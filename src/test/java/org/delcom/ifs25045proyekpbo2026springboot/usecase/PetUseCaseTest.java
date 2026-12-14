@@ -232,18 +232,41 @@ class PetUseCaseTest {
     @Test
     void removingPetUnlinksCaresAndDeletesWeightLogs() throws Exception {
         Pet mochi = addMochi();
+        Pet other = useCase.addPet(USER_A, "Rex", PetSpecies.DOG, "", null, "", "");
         useCase.addWeightLog(USER_A, mochi.getId(), 3.0, LocalDate.now(), "");
+        useCase.addWeightLog(USER_A, other.getId(), 5.0, LocalDate.now(), "");
         PetCare care = careUseCase.addPetCare(USER_A, mochi.getId(), "Mochi", "K", "Jadwal", "", null, Recurrence.NONE);
+        PetCare otherCare = careUseCase.addPetCare(USER_A, other.getId(), "Rex", "A", "Lain", "", null, Recurrence.NONE);
+        PetCare legacyCare = careUseCase.addPetCare(USER_A, "Rex", "A", "Lama", "");
 
         assertThrows(ValidationException.class, () -> useCase.removePetForUser(USER_B, mochi.getId()));
         useCase.removePetForUser(USER_A, mochi.getId());
 
-        assertTrue(useCase.getPetsByUser(USER_A).isEmpty());
+        assertEquals(1, useCase.getPetsByUser(USER_A).size());
         assertTrue(petRepository.findWeightLogsByPetId(mochi.getId()).isEmpty());
+        assertEquals(1, petRepository.findWeightLogsByPetId(other.getId()).size());
         Optional<PetCare> kept = petCareRepository.findById(care.getId());
         assertTrue(kept.isPresent());
         assertNull(kept.get().getPetId());
+        assertEquals(other.getId(), petCareRepository.findById(otherCare.getId()).orElseThrow().getPetId());
+        assertNull(petCareRepository.findById(legacyCare.getId()).orElseThrow().getPetId());
         assertThrows(EntityNotFoundException.class, () -> useCase.removePetForUser(USER_A, mochi.getId()));
+    }
+
+    @Test
+    void removeWeightLogThrowsWhenDeleteReturnsFalse() throws Exception {
+        PetRepository stubRepo = new PetRepository() {
+            @Override
+            public boolean deleteWeightLog(int logId) {
+                return false;
+            }
+        };
+        PetUseCase stubUseCase = new PetUseCase(stubRepo, petCareRepository);
+        Pet pet = stubUseCase.addPet(USER_A, "Mochi", PetSpecies.CAT, "", null, "", "");
+        PetWeightLog log = stubUseCase.addWeightLog(USER_A, pet.getId(), 3.0, LocalDate.now(), "");
+
+        assertThrows(EntityNotFoundException.class,
+                () -> stubUseCase.removeWeightLogForUser(USER_A, pet.getId(), log.getId()));
     }
 
     @Test

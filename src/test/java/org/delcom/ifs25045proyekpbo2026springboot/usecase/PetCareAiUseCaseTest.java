@@ -58,6 +58,11 @@ class PetCareAiUseCaseTest {
         assertEquals(2, petCareRepository.findByUserId(1).size());
         assertEquals("Mimi", saved.get(0).getPetName());
         assertEquals("Kucing Persia", saved.get(0).getPetType());
+
+        // Jika PetRepository tidak dipasang, petId diabaikan tanpa validasi kepemilikan hewan.
+        List<PetCare> savedWithoutPetRepo = useCase.saveGeneratedPetCares(1, 99, items);
+        assertEquals(2, savedWithoutPetRepo.size());
+        assertEquals(99, savedWithoutPetRepo.get(0).getPetId());
     }
 
     @Test

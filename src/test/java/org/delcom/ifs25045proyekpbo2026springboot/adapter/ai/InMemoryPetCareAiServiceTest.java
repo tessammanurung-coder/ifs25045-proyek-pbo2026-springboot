@@ -56,6 +56,7 @@ class InMemoryPetCareAiServiceTest {
         InMemoryPetCareAiService service = new InMemoryPetCareAiService();
         service.setSimulateFailure(true);
         assertThrows(DomainException.class, () -> service.generatePetCares("Test"));
+        assertThrows(DomainException.class, () -> service.generatePetCares(new PetCareAiRequest("A", "B", "", "")));
     }
 
     @Test
@@ -105,5 +106,8 @@ class InMemoryPetCareAiServiceTest {
         org.junit.jupiter.api.Assertions.assertThrows(
                 org.delcom.ifs25045proyekpbo2026springboot.domain.exception.ValidationException.class,
                 () -> service.generatePetCares(new PetCareAiRequest("A", "", "", "")));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                org.delcom.ifs25045proyekpbo2026springboot.domain.exception.ValidationException.class,
+                () -> service.generatePetCares((PetCareAiRequest) null));
     }
 }

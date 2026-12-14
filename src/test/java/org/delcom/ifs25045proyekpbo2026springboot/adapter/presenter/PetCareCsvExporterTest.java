@@ -49,6 +49,8 @@ class PetCareCsvExporterTest {
         String csv = exporter.toCsv(List.of(petCare));
         assertTrue(csv.contains("\"Vaksin, rabies\""));
         assertTrue(csv.contains("\"Dia bilang \"\"ok\"\"\nlalu pulang\""));
+        assertEquals("\"baris1\nbaris2\"", PetCareCsvExporter.escape("baris1\nbaris2"));
+        assertEquals("\"baris1\rbaris2\"", PetCareCsvExporter.escape("baris1\rbaris2"));
     }
 
     @Test

@@ -1,7 +1,9 @@
 package org.delcom.ifs25045proyekpbo2026springboot.adapter.repository;
 
-import org.delcom.ifs25045proyekpbo2026springboot.domain.entity.Role;
+import org.delcom.ifs25045proyekpbo2026springboot.domain.entity.Pet;
 import org.delcom.ifs25045proyekpbo2026springboot.domain.entity.PetCare;
+import org.delcom.ifs25045proyekpbo2026springboot.domain.entity.PetSpecies;
+import org.delcom.ifs25045proyekpbo2026springboot.domain.entity.Role;
 import org.delcom.ifs25045proyekpbo2026springboot.domain.entity.User;
 import org.junit.jupiter.api.Test;
 
@@ -11,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -127,6 +130,41 @@ class JdbcFailureTest {
     void petCareFindByIdPropagatesBodyFailureDespiteCloseFailures() throws Exception {
         JdbcPetCareRepository repository = new JdbcPetCareRepository(queryWithCloseFailure(true));
         assertThrows(IllegalStateException.class, () -> repository.findById(1));
+    }
+
+    @Test
+    void petRepositoryPropagatesSqlFailures() throws Exception {
+        JdbcPetRepository repository = new JdbcPetRepository(failingDataSource());
+        Pet pet = new Pet(1, 1, "Mochi", PetSpecies.CAT, "Persia", null);
+
+        assertThrows(IllegalStateException.class, repository::findAll);
+        assertThrows(IllegalStateException.class, () -> repository.findByUserId(1));
+        assertThrows(IllegalStateException.class, () -> repository.findById(1));
+        assertThrows(IllegalStateException.class, () -> repository.deleteById(1));
+        assertThrows(IllegalStateException.class, () -> repository.update(pet));
+        assertThrows(IllegalStateException.class, () -> repository.saveWeightLog(1, 3.0, LocalDate.now(), ""));
+        assertThrows(IllegalStateException.class, () -> repository.findWeightLogsByPetId(1));
+        assertThrows(IllegalStateException.class, () -> repository.deleteWeightLog(1));
+        assertThrows(IllegalStateException.class, () -> repository.deleteWeightLogsByPetId(1));
+    }
+
+    @Test
+    void petSaveAndWeightLogSaveFailWhenNoGeneratedKey() throws Exception {
+        DataSource dataSource = mock(DataSource.class);
+        Connection connection = mock(Connection.class);
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet keys = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString(), eq(Statement.RETURN_GENERATED_KEYS))).thenReturn(statement);
+        when(statement.executeUpdate()).thenReturn(1);
+        when(statement.getGeneratedKeys()).thenReturn(keys);
+        when(keys.next()).thenReturn(false);
+
+        JdbcPetRepository repository = new JdbcPetRepository(dataSource);
+        assertThrows(IllegalStateException.class,
+                () -> repository.save(1, "Mochi", PetSpecies.CAT, "", null, "", ""));
+        assertThrows(IllegalStateException.class,
+                () -> repository.saveWeightLog(1, 3.0, LocalDate.now(), ""));
     }
 
     private DataSource failingDataSource() throws SQLException {

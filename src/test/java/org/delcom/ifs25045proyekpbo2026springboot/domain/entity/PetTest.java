@@ -97,9 +97,11 @@ class PetTest {
     void speciesParseAndWeightTrend() {
         assertEquals(PetSpecies.CAT, PetSpecies.parse("cat"));
         assertEquals(PetSpecies.DOG, PetSpecies.parse("Anjing"));
+        assertEquals(PetSpecies.DOG, PetSpecies.parse("Anjing Corgi"));
         assertEquals(PetSpecies.RABBIT, PetSpecies.parse("kelinci kecil"));
         assertEquals(PetSpecies.CAT, PetSpecies.parse("Kucing Persia"));
         assertEquals(PetSpecies.OTHER, PetSpecies.parse("burung"));
+        assertEquals(PetSpecies.OTHER, PetSpecies.parse("   "));
         assertEquals(PetSpecies.OTHER, PetSpecies.parse(null));
         assertEquals("Kelinci", PetSpecies.RABBIT.label());
 
@@ -143,11 +145,14 @@ class PetTest {
         assertTrue(text.contains("Umur/kondisi khusus: 3 bulan"));
         assertTrue(text.contains("Fokus perawatan: Perawatan umum"));
         assertFalse(new PetCareAiRequest(null, null, null, "Grooming").toPromptText().contains("Umur"));
+        assertTrue(new PetCareAiRequest("Mochi", "Kucing", null, null).toPromptText().contains("Perawatan umum"));
     }
 
     @Test
     void reminderAndMedicalCardRecordsAreImmutable() {
         PetMedicalCard card = new PetMedicalCard(petBornOn(null), "-", null, null);
         assertTrue(card.finishedCares().isEmpty());
+        ReminderSummary emptyFromNull = new ReminderSummary(null, null);
+        assertEquals(0, emptyFromNull.total());
     }
 }

@@ -277,13 +277,27 @@ class PetCareUseCaseTest {
     void recheckingFinishedDoesNotDuplicateNextCycle() throws Exception {
         LocalDateTime due = LocalDateTime.of(2026, 12, 8, 9, 0);
         PetCare daily = useCase.addPetCare(USER_A, "Mimi", "Kucing", "Harian", "", due, Recurrence.DAILY);
+        // Tambahkan jadwal terbuka lain yang tidak persis cocok (beda judul, beda nama, beda due date)
+        useCase.addPetCare(USER_A, "Mimi", "Kucing", "Lain", "", due.plusDays(1), Recurrence.DAILY);
+        useCase.addPetCare(USER_A, "Rex", "Anjing", "Harian", "", due.plusDays(1), Recurrence.DAILY);
+        useCase.addPetCare(USER_A, "Mimi", "Kucing", "Harian", "", due.plusDays(5), Recurrence.DAILY);
 
         assertTrue(useCase.updatePetCareForUser(
                 USER_A, daily.getId(), null, null, null, null, true, null, false).isPresent());
         useCase.updatePetCareForUser(USER_A, daily.getId(), null, null, null, null, false, null, false);
         assertTrue(useCase.updatePetCareForUser(
                 USER_A, daily.getId(), null, null, null, null, true, null, false).isEmpty());
-        assertEquals(2, useCase.getPetCaresByUser(USER_A).size());
+        assertEquals(5, useCase.getPetCaresByUser(USER_A).size());
+    }
+
+    @Test
+    void worksWithoutPetRepositoryAttached() throws Exception {
+        PetCare saved = useCase.addPetCare(USER_A, 42, "Mimi", "Kucing", "Mandiri", "", null, Recurrence.NONE);
+        assertEquals(42, saved.getPetId());
+        List<PetCare> filtered = useCase.listPetCares(
+                USER_A, null, PetCareStatusFilter.ALL, SortOption.NEWEST_FIRST, 42);
+        assertEquals(1, filtered.size());
+        assertEquals(saved.getId(), filtered.get(0).getId());
     }
 
     @Test

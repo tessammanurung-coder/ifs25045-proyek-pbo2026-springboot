@@ -88,10 +88,12 @@ class PetCareScoreStrategyTest {
     }
 
     @Test
-    void finishedWithoutDueDateCountsAsOnTime() {
+    void finishedWithoutDueDateOrFinishedAtCountsAsOnTime() {
         PetCare noDue = new PetCare(1, 1, "Mochi", "K", "t", "", null, true, BASE, BASE.plusDays(1),
                 null, Recurrence.NONE);
-        assertEquals(100, new DogCareScoreStrategy().calculateHealthScore(List.of(noDue)));
+        PetCare noFinishedAt = new PetCare(2, 1, "Mochi", "K", "t", "", null, true, BASE, null,
+                BASE.plusHours(2), Recurrence.NONE);
+        assertEquals(100, new DogCareScoreStrategy().calculateHealthScore(List.of(noDue, noFinishedAt)));
     }
 
     @Test
