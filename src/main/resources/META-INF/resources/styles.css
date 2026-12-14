@@ -832,3 +832,21 @@ vaadin-context-menu-item > * {
 .pc-medical-alert { background: #F8E1D8; color: #7A2E17; border-radius: 10px; padding: 0.4rem 0.6rem; border-bottom: none; }
 .pc-medical-section { margin-top: 0.4rem; font-weight: 800; color: var(--pc-forest); }
 .pc-medical-history { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+
+/* PERFORMA: animasi dekorasi yang berulang terus dimatikan agar CPU tidak sibuk
+   saat halaman dimuat. Hapus blok ini untuk menghidupkannya lagi. */
+.pc-banner-petcare .pc-banner-dog,
+.pc-banner-petcare .pc-banner-cat,
+.pc-banner-petcare .pc-banner-rabbit,
+.pc-banner-petcare .pc-banner-butterfly,
+.pc-banner-petcare .pc-banner-butterfly *,
+.pc-banner-petcare .pc-banner-leaf-left,
+.pc-banner-petcare .pc-banner-leaf-right,
+.pc-banner-petcare .pc-banner-cloud-one,
+.pc-banner-petcare .pc-banner-cloud-two,
+.pc-banner-petcare .pc-banner-sun,
+.pc-banner-petcare .pc-banner-meta,
+.pc-empty .zzz,
+.pc-cloud,
+.pc-butterfly,
+.pc-mascot { animation: none !important; }
