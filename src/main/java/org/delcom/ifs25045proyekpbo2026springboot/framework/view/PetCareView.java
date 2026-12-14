@@ -716,7 +716,7 @@ public class PetCareView extends VerticalLayout {
             Optional<PetCare> next = petCareUseCase.updatePetCareForUser(
                     requireUser().getId(), petCare.getId(), null, null, null, null, finished, null, false);
             String message = presenter.showUpdateSuccess();
-            if (next != null && next.isPresent()) {
+            if (next.isPresent()) {
                 message += " Jadwal berikutnya dibuat: " + presenter.formatDueDate(next.get()) + ".";
             }
             showSuccess(message);
