@@ -12,6 +12,22 @@ import org.springframework.stereotype.Component;
 @Component
 public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
 
+    private static final String LANDMARK_SCRIPT = """
+            (() => {
+              const mark = () => {
+                const el = document.querySelector('vaadin-connection-indicator');
+                if (!el) return false;
+                el.setAttribute('role', 'region');
+                el.setAttribute('aria-label', 'Status koneksi');
+                return true;
+              };
+              if (!mark()) {
+                const observer = new MutationObserver(() => { if (mark()) observer.disconnect(); });
+                observer.observe(document.body, { childList: true });
+              }
+            })();
+            """;
+
     @Override
     public void serviceInit(ServiceInitEvent event) {
         // Diperbaiki di HTML awal agar sudah ada sebelum view selesai dirender.
@@ -39,21 +55,7 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
                     .attr("fetchpriority", "high")
                     .attr("href", "/images/bg-bukit.png");
             // Indikator koneksi Vaadin berada di luar <main>, jadi dijadikan landmark sendiri.
-            document.body().appendElement("script").appendChild(new DataNode("""
-                    (() => {
-                      const mark = () => {
-                        const el = document.querySelector('vaadin-connection-indicator');
-                        if (!el) return false;
-                        el.setAttribute('role', 'region');
-                        el.setAttribute('aria-label', 'Status koneksi');
-                        return true;
-                      };
-                      if (!mark()) {
-                        const observer = new MutationObserver(() => { if (mark()) observer.disconnect(); });
-                        observer.observe(document.body, { childList: true });
-                      }
-                    })();
-                    """));
+            document.body().appendElement("script").appendChild(new DataNode(LANDMARK_SCRIPT));
         });
 
         event.getSource().addUIInitListener(uiEvent -> {
